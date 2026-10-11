@@ -15,8 +15,14 @@ interface Props {
    * rendered as a positive image in both themes (best for recognisable portraits).
    */
   mode?: 'silhouette' | 'halftone';
+  /**
+   * Pin the canvas behind the whole page. The shape still forms over this component's box
+   * and scrolls with it, but scrolling away settles a share of the dots into a drifting
+   * field across the viewport that ripples like water under the cursor.
+   */
+  background?: boolean;
 }
-const { src, text, align = 'center', density = 1, class: cls, label = '', mode = 'silhouette' } = Astro.props;
+const { src, text, align = 'center', density = 1, class: cls, label = '', mode = 'silhouette', background = false } = Astro.props;
 ---
 
 <div
@@ -27,6 +33,7 @@ const { src, text, align = 'center', density = 1, class: cls, label = '', mode =
   data-align={align}
   data-density={density}
   data-mode={mode}
+  data-background={background ? '' : undefined}
   role={label ? 'img' : undefined}
   aria-label={label || undefined}
   aria-hidden={label ? undefined : 'true'}
@@ -45,6 +52,13 @@ const { src, text, align = 'center', density = 1, class: cls, label = '', mode =
 
   function cssVar(name: string) {
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#fff';
+  }
+
+  // Opacity set on the component or its ancestors (the hero dims it on small screens).
+  function inheritedOpacity(el: HTMLElement | null) {
+    let o = 1;
+    for (; el && el !== document.body; el = el.parentElement) o *= Number(getComputedStyle(el).opacity) || 0;
+    return o;
   }
 
   function loadImage(src: string) {
@@ -66,6 +80,17 @@ const { src, text, align = 'center', density = 1, class: cls, label = '', mode =
     const img = root.dataset.src ? await loadImage(root.dataset.src).catch(() => null) : null;
     const text = root.dataset.text;
     const halftone = root.dataset.mode === 'halftone' && !!img;
+    // Background mode moves the canvas to <body>, fixed behind everything, so no section's
+    // stacking context or overflow can clip it. Points are then stored relative to this
+    // component's box and offset by its live position each frame.
+    const bg = root.dataset.background !== undefined && !reduced;
+    if (bg) {
+      Object.assign(canvas.style, {
+        position: 'fixed', inset: '0', width: '100%', height: '100%', maxWidth: 'none',
+        zIndex: '-1', pointerEvents: 'none',
+      });
+      document.body.prepend(canvas);
+    }
     // Halftone dots barely wobble so facial detail stays crisp.
     const wobble = halftone ? 0.3 : 0.9;
 
@@ -76,6 +101,10 @@ const { src, text, align = 'center', density = 1, class: cls, label = '', mode =
     let vx = new Float32Array(0), vy = new Float32Array(0);
     let sz = new Float32Array(0), dirx = new Float32Array(0), diry = new Float32Array(0), ph = new Float32Array(0);
     let tone = new Uint8Array(0); // 0..2 = fg alpha bucket, 3 = accent
+    // Background field: which dots stay once scattered, where (0..1 of the viewport), how big.
+    let keep = new Uint8Array(0), bu = new Float32Array(0), bv = new Float32Array(0), bsz = new Float32Array(0);
+    let mvx = 0, mvy = 0, travel = 0;
+    const rings: { x: number; y: number; age: number }[] = [];
     let fg = cssVar('--fg'), accent = cssVar('--accent');
     const mouse = { x: -9999, y: -9999, active: false };
     let raf = 0, visible = true, t = 0, scatter = 0;
@@ -83,18 +112,24 @@ const { src, text, align = 'center', density = 1, class: cls, label = '', mode =
     function sample() {
       const r = root.getBoundingClientRect();
       dpr = Math.min(2, devicePixelRatio || 1);
-      W = Math.max(1, Math.round(r.width * dpr));
-      H = Math.max(1, Math.round(r.height * dpr));
+      // The shape is laid out in this component's own box (FW x FH); the canvas is either
+      // that box or, in background mode, the viewport.
+      const FW = Math.max(1, Math.round(r.width * dpr));
+      const FH = Math.max(1, Math.round(r.height * dpr));
+      const de = document.documentElement;
+      W = bg ? Math.max(1, Math.round(de.clientWidth * dpr)) : FW;
+      H = bg ? Math.max(1, Math.round(de.clientHeight * dpr)) : FH;
+      if (bg) canvas.style.opacity = String(inheritedOpacity(root));
       canvas.width = W; canvas.height = H;
 
       // Each point: x, y, tone (0..1), size (device px).
       const pts: number[] = [];
 
       if (halftone && img) {
-        const sc = Math.min(W / img.width, H / img.height);
+        const sc = Math.min(FW / img.width, FH / img.height);
         const w = img.width * sc, h = img.height * sc;
-        const x0 = align === 'left' ? 0 : align === 'right' ? W - w : (W - w) / 2;
-        const y0 = H - h;
+        const x0 = align === 'left' ? 0 : align === 'right' ? FW - w : (FW - w) / 2;
+        const y0 = FH - h;
         const target = (innerWidth < 700 ? 7000 : 17000) * density;
         const g = Math.max(2.2 * dpr, Math.sqrt((w * h) / target));
         // Downscaling onto a tiny canvas averages each grid cell for free.
@@ -141,35 +176,35 @@ const { src, text, align = 'center', density = 1, class: cls, label = '', mode =
         }
       } else {
         const off = document.createElement('canvas');
-        off.width = W; off.height = H;
+        off.width = FW; off.height = FH;
         const o = off.getContext('2d', { willReadFrequently: true })!;
-        o.fillStyle = '#fff'; o.fillRect(0, 0, W, H);
+        o.fillStyle = '#fff'; o.fillRect(0, 0, FW, FH);
 
         if (img) {
-          const sc = Math.min(W / img.width, H / img.height) * 0.98;
+          const sc = Math.min(FW / img.width, FH / img.height) * 0.98;
           const w = img.width * sc, h = img.height * sc;
-          const x = align === 'left' ? 0 : align === 'right' ? W - w : (W - w) / 2;
-          o.drawImage(img, x, H - h, w, h);
+          const x = align === 'left' ? 0 : align === 'right' ? FW - w : (FW - w) / 2;
+          o.drawImage(img, x, FH - h, w, h);
         } else if (text) {
-          let fs = H * 0.8;
+          let fs = FH * 0.8;
           o.font = `600 ${fs}px "Space Grotesk Variable", system-ui, sans-serif`;
           const m = o.measureText(text).width;
-          if (m > W * 0.92) { fs *= (W * 0.92) / m; o.font = `600 ${fs}px "Space Grotesk Variable", system-ui, sans-serif`; }
+          if (m > FW * 0.92) { fs *= (FW * 0.92) / m; o.font = `600 ${fs}px "Space Grotesk Variable", system-ui, sans-serif`; }
           o.fillStyle = '#000'; o.textAlign = 'center'; o.textBaseline = 'middle';
-          o.fillText(text, W / 2, H / 2);
+          o.fillText(text, FW / 2, FH / 2);
         }
 
-        const data = o.getImageData(0, 0, W, H).data;
+        const data = o.getImageData(0, 0, FW, FH).data;
         // Pick a sampling gap that keeps the particle count sensible for the screen size.
-        const area = (W * H) / (dpr * dpr);
+        const area = (FW * FH) / (dpr * dpr);
         const target = (innerWidth < 700 ? 4500 : 11000) * density;
         const gap = Math.max(3, Math.round(Math.sqrt((area * 0.45) / target) * dpr));
 
-        for (let y = 0; y < H; y += gap) {
-          for (let x = 0; x < W; x += gap) {
-            const jx = Math.min(W - 1, x + ((Math.random() * gap) | 0));
-            const jy = Math.min(H - 1, y + ((Math.random() * gap) | 0));
-            const i = (jy * W + jx) * 4;
+        for (let y = 0; y < FH; y += gap) {
+          for (let x = 0; x < FW; x += gap) {
+            const jx = Math.min(FW - 1, x + ((Math.random() * gap) | 0));
+            const jy = Math.min(FH - 1, y + ((Math.random() * gap) | 0));
+            const i = (jy * FW + jx) * 4;
             const b = (data[i] * 0.3 + data[i + 1] * 0.59 + data[i + 2] * 0.11) / 255;
             // Contrast curve: keeps shadows dense and lets mid-tones breathe.
             const d = Math.min(1, Math.max(0, (1 - b - 0.12) / 0.72));
@@ -186,6 +221,9 @@ const { src, text, align = 'center', density = 1, class: cls, label = '', mode =
       vx = new Float32Array(N); vy = new Float32Array(N);
       sz = new Float32Array(N); dirx = new Float32Array(N); diry = new Float32Array(N); ph = new Float32Array(N);
       tone = new Uint8Array(N);
+      keep = new Uint8Array(N); bu = new Float32Array(N); bv = new Float32Array(N); bsz = new Float32Array(N);
+      // Roughly one background dot per 28px square of viewport, whatever the portrait's count.
+      const keepShare = Math.min(1, (W * H) / (dpr * dpr) / (28 * 28) / Math.max(1, N));
       for (let i = 0; i < N; i++) {
         const x = pts[i * 4], y = pts[i * 4 + 1], d = pts[i * 4 + 2];
         hx[i] = x; hy[i] = y;
@@ -201,30 +239,41 @@ const { src, text, align = 'center', density = 1, class: cls, label = '', mode =
         dirx[i] = Math.cos(a); diry[i] = Math.sin(a) - 0.6;
         ph[i] = Math.random() * Math.PI * 2;
         tone[i] = Math.random() < (halftone ? 0.012 : 0.05) && d > 0.25 ? 3 : d > 0.66 ? 2 : d > 0.36 ? 1 : 0;
+        keep[i] = Math.random() < keepShare ? 1 : 0;
+        bu[i] = Math.random(); bv[i] = Math.random();
+        bsz[i] = (0.8 + Math.random() * 1.3) * dpr;
       }
     }
 
     function draw() {
       ctx.clearRect(0, 0, W, H);
       const alphas = halftone ? [0.6, 0.82, 1] : [0.35, 0.62, 0.95];
-      for (let b = 0; b < 4; b++) {
-        ctx.fillStyle = b === 3 ? accent : fg;
-        ctx.globalAlpha = b === 3 ? 1 : alphas[b];
-        if (halftone) {
-          // Round dots read as a print halftone; one path per bucket keeps it fast.
-          ctx.beginPath();
-          for (let i = 0; i < N; i++) {
-            if (tone[i] !== b) continue;
-            const r = sz[i] / 2;
-            ctx.moveTo(px[i] + r, py[i]);
-            ctx.arc(px[i], py[i], r, 0, Math.PI * 2);
-          }
-          ctx.fill();
-        } else {
-          for (let i = 0; i < N; i++) {
-            if (tone[i] !== b) continue;
-            const s = sz[i];
-            ctx.fillRect(px[i] - s / 2, py[i] - s / 2, s, s);
+      // Background mode draws the dots that stay (k = 1) apart from those that vanish (k = 0):
+      // the keepers shrink and dim to a quiet field, the rest fade out entirely.
+      // Otherwise every dot (k = 2) thins out as it scatters.
+      const e = bg ? scatter : 0;
+      for (const k of bg ? [1, 0] : [2]) {
+        const fade = k === 1 ? 1 - e * 0.6 : k === 0 ? (1 - e) ** 2 : 1 - scatter * 0.7;
+        if (fade < 0.01) continue;
+        for (let b = 0; b < 4; b++) {
+          ctx.fillStyle = b === 3 ? accent : fg;
+          ctx.globalAlpha = (b === 3 ? 1 : alphas[b]) * fade;
+          if (halftone) {
+            // Round dots read as a print halftone; one path per bucket keeps it fast.
+            ctx.beginPath();
+            for (let i = 0; i < N; i++) {
+              if (tone[i] !== b || (k < 2 && keep[i] !== k)) continue;
+              const r = (k === 1 ? sz[i] + (bsz[i] - sz[i]) * e : sz[i]) / 2;
+              ctx.moveTo(px[i] + r, py[i]);
+              ctx.arc(px[i], py[i], r, 0, Math.PI * 2);
+            }
+            ctx.fill();
+          } else {
+            for (let i = 0; i < N; i++) {
+              if (tone[i] !== b || (k < 2 && keep[i] !== k)) continue;
+              const s = k === 1 ? sz[i] + (bsz[i] - sz[i]) * e : sz[i];
+              ctx.fillRect(px[i] - s / 2, py[i] - s / 2, s, s);
+            }
           }
         }
       }
@@ -233,21 +282,52 @@ const { src, text, align = 'center', density = 1, class: cls, label = '', mode =
 
     function step() {
       t += 0.016;
+      // e: how far the dots have settled into the background field (0 = portrait).
+      const e = bg ? scatter : 0;
+      let ox = 0, oy = 0;
+      if (bg) { const r = root.getBoundingClientRect(); ox = r.left * dpr; oy = r.top * dpr; }
       const R = 110 * dpr, R2 = R * R;
-      const spread = scatter * Math.max(W, H) * 0.7;
+      const S = 170 * dpr, S2 = S * S; // stirring radius
+      // Background: an outward burst mid-flight that settles; otherwise dots just fly off.
+      const spread = bg ? Math.sin(Math.PI * e) * Math.max(W, H) * 0.25 : scatter * Math.max(W, H) * 0.7;
+      // A tight spring holds the portrait; a soft, barely damped one lets the field slosh like water.
+      const kk = 0.035 - 0.023 * e, damp = 0.84 + 0.1 * e;
+      const drift = 9 * dpr * e;
+      mvx *= 0.86; mvy *= 0.86;
+      for (const g of rings) g.age++;
+      while (rings.length && rings[0].age > 150) rings.shift();
+      const band = 28 * dpr;
       for (let i = 0; i < N; i++) {
-        const tx = hx[i] + Math.sin(t * 1.3 + ph[i]) * wobble * dpr + dirx[i] * spread;
-        const ty = hy[i] + Math.cos(t * 1.1 + ph[i]) * wobble * dpr + diry[i] * spread;
-        let ax = (tx - px[i]) * 0.035, ay = (ty - py[i]) * 0.035;
+        // Once fully settled the vanished dots are invisible, so skip them.
+        if (e > 0.995 && !keep[i]) continue;
+        let tx = hx[i] + ox, ty = hy[i] + oy;
+        if (bg) { tx += (bu[i] * W - tx) * e; ty += (bv[i] * H - ty) * e; }
+        tx += Math.sin(t * 1.3 + ph[i]) * wobble * dpr + dirx[i] * spread + Math.sin(t * 0.35 + ph[i]) * drift;
+        ty += Math.cos(t * 1.1 + ph[i]) * wobble * dpr + diry[i] * spread + Math.cos(t * 0.3 + ph[i] * 1.3) * drift;
+        let ax = (tx - px[i]) * kk, ay = (ty - py[i]) * kk;
         if (mouse.active) {
           const dx = px[i] - mouse.x, dy = py[i] - mouse.y;
           const d2 = dx * dx + dy * dy;
           if (d2 < R2 && d2 > 0.01) {
-            const d = Math.sqrt(d2), f = (1 - d / R) * 5.5;
+            const d = Math.sqrt(d2), f = (1 - d / R) * 5.5 * (1 - e);
             ax += (dx / d) * f; ay += (dy / d) * f;
           }
+          // Stir: dots near the cursor are dragged along with its motion.
+          if (e > 0 && d2 < S2) {
+            const f = (1 - d2 / S2) * 0.06 * e;
+            ax += mvx * f; ay += mvy * f;
+          }
         }
-        vx[i] = (vx[i] + ax) * 0.84; vy[i] = (vy[i] + ay) * 0.84;
+        // Ripples: each ring pushes dots out then pulls them back as its crest passes.
+        for (const g of rings) {
+          const dx = px[i] - g.x, dy = py[i] - g.y;
+          const d = Math.sqrt(dx * dx + dy * dy) + 0.01;
+          const dd = d - g.age * 3.2 * dpr;
+          if (dd > band || dd < -band) continue;
+          const f = 1.3 * dpr * e * Math.exp(-g.age / 45) * Math.sin((dd / band) * Math.PI) * (1 - Math.abs(dd) / band);
+          ax += (dx / d) * f; ay += (dy / d) * f;
+        }
+        vx[i] = (vx[i] + ax) * damp; vy[i] = (vy[i] + ay) * damp;
         px[i] += vx[i]; py[i] += vy[i];
       }
       draw();
@@ -258,7 +338,22 @@ const { src, text, align = 'center', density = 1, class: cls, label = '', mode =
       const r = canvas.getBoundingClientRect();
       return { x: (e.clientX - r.left) * dpr, y: (e.clientY - r.top) * dpr };
     };
-    const onMove = (e: PointerEvent) => { const p = toLocal(e); mouse.x = p.x; mouse.y = p.y; mouse.active = true; };
+    const onMove = (e: PointerEvent) => {
+      const p = toLocal(e);
+      if (mouse.active) {
+        const dx = p.x - mouse.x, dy = p.y - mouse.y;
+        const m = 60 * dpr, len = Math.hypot(dx, dy);
+        const c = len > m ? m / len : 1;
+        mvx = dx * c; mvy = dy * c;
+        travel += len;
+        if (bg && scatter > 0.05 && travel > 70 * dpr) {
+          travel = 0;
+          rings.push({ x: p.x, y: p.y, age: 0 });
+          if (rings.length > 10) rings.shift();
+        }
+      }
+      mouse.x = p.x; mouse.y = p.y; mouse.active = true;
+    };
     const onLeave = () => { mouse.active = false; };
     const onDown = (e: PointerEvent) => {
       const p = toLocal(e);
@@ -285,11 +380,14 @@ const { src, text, align = 'center', density = 1, class: cls, label = '', mode =
       if (visible && !raf && !reduced) raf = requestAnimationFrame(step);
     });
 
+    // The page covers a background canvas, so listen to the whole window for hover.
+    const moveTarget: HTMLElement | Window = bg ? window : root;
+    const leaveTarget = bg ? document.documentElement : root;
     if (reduced) draw();
     else {
-      io.observe(root);
-      root.addEventListener('pointermove', onMove);
-      root.addEventListener('pointerleave', onLeave);
+      if (!bg) io.observe(root);
+      moveTarget.addEventListener('pointermove', onMove as EventListener);
+      leaveTarget.addEventListener('pointerleave', onLeave);
       root.addEventListener('pointerdown', onDown);
       addEventListener('scroll', onScroll, { passive: true });
       onScroll();
@@ -302,6 +400,9 @@ const { src, text, align = 'center', density = 1, class: cls, label = '', mode =
       destroy() {
         cancelAnimationFrame(raf);
         io.disconnect();
+        moveTarget.removeEventListener('pointermove', onMove as EventListener);
+        leaveTarget.removeEventListener('pointerleave', onLeave);
+        if (bg) canvas.remove();
         removeEventListener('scroll', onScroll);
         removeEventListener('resize', onResize);
         removeEventListener('themechange', onTheme);

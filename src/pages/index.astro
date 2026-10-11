@@ -30,7 +30,7 @@ const numbers = [
   <!-- ───────── Hero ───────── -->
   <section class="hero">
     <div class="hero__field">
-      <ParticleField src="/images/portrait-front.webp" mode="halftone" align="right" label="Portrait of Farhan Hameeth drawn in particles" />
+      <ParticleField src="/images/portrait-front.webp" mode="halftone" align="right" background label="Portrait of Farhan Hameeth drawn in particles" />
     </div>
 
     <div class="wrap hero__inner">
@@ -227,7 +227,13 @@ const numbers = [
   @media (hover: none) { .hero__hint-fine { display: none; } .hero__hint-touch { display: inline; } }
 
   /* Marquee */
-  .marquee { border-block: 1px solid var(--line); padding-block: 1.6rem; overflow: hidden; display: grid; gap: 0.6rem; }
+  /* A solid band that covers the background dots; the edge light and shadow make it read as raised. */
+  .marquee {
+    --band: #0b0b0c;
+    border-block: 1px solid var(--line); padding-block: 1.6rem; overflow: hidden; display: grid; gap: 0.6rem;
+    background: var(--band);
+  }
+  :global(:root[data-theme='light']) .marquee { --band: var(--bg-2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 24px 48px -28px rgba(40, 30, 10, 0.35), 0 -24px 48px -28px rgba(40, 30, 10, 0.35); }
   .marquee__row { display: flex; width: max-content; animation: marq 40s linear infinite; }
   .marquee__row--rev { animation-direction: reverse; animation-duration: 48s; }
   .marquee:hover .marquee__row { animation-play-state: paused; }
