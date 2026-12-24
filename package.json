@@ -19,7 +19,7 @@
     "@fontsource-variable/space-grotesk": "^5.3.0",
     "@fontsource/instrument-serif": "^5.3.0",
     "astro": "^7.3.5",
-    "craft-ui": "file:public/craft-ui/craft-ui-0.3.0.tgz",
+    "craft-ui": "file:public/craft-ui/craft-ui-0.3.1.tgz",
     "matter-js": "^0.20.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

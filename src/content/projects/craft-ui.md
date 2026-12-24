@@ -9,6 +9,7 @@ status: In progress
 stack: [React, TypeScript, Next.js, CSS, Web Audio API]
 highlights:
   - No runtime dependencies beyond React
+  - Free to install and use, under the MIT licence
   - Works in Next.js, Vite and Astro, including server rendering
   - Keyboard support, and it respects reduced-motion settings
   - Themed with CSS variables, so this site and its light mode reuse the same components
