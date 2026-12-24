@@ -8,20 +8,27 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "new:post": "node scripts/new-post.mjs"
+    "new:post": "node scripts/new-post.mjs",
+    "update:craft": "node scripts/update-craft.mjs"
   },
   "dependencies": {
+    "@astrojs/react": "7.0.0",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.4",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@fontsource-variable/space-grotesk": "^5.3.0",
     "@fontsource/instrument-serif": "^5.3.0",
     "astro": "^7.3.5",
-    "matter-js": "^0.20.0"
+    "craft-ui": "file:public/craft-ui/craft-ui-0.3.0.tgz",
+    "matter-js": "^0.20.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@types/matter-js": "^0.20.2",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "typescript": "^6.0.3"
   },
   "engines": {

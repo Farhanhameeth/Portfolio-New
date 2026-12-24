@@ -1,0 +1,53 @@
+/* Craft UI in this site's colours. Everything points at the tokens in global.css,
+   so light and dark both work without extra rules. */
+.craft {
+  --cui-ink: var(--fg);
+  --cui-on-ink: var(--bg);
+  --cui-text: var(--fg);
+  --cui-muted: var(--muted);
+  --cui-surface: var(--bg-2);
+  --cui-raised: var(--fg);
+  --cui-fill: var(--bg-3);
+  --cui-fill-strong: color-mix(in srgb, var(--fg) 22%, var(--bg-2));
+  --cui-line: var(--line);
+  --cui-on: var(--accent);
+  --cui-danger: #ff7d80;
+  --cui-danger-solid: #d8343c;
+  --cui-heart: var(--accent);
+  --cui-focus: var(--accent);
+  --cui-shadow: var(--shadow);
+}
+:root[data-theme='light'] .craft { --cui-danger: #b8232b; }
+
+/* Selected tab matches the nav and the project filters. */
+.craft .cui-tabs { border: 1px solid var(--line); background: none; }
+.craft .cui-tabs__item[aria-checked='true'] { color: var(--bg); }
+
+/* global.css squares off focused elements; keep these round. */
+.craft .cui-toggle:focus-visible { border-radius: 16px; }
+.craft .cui-mic:focus-visible { border-radius: 50%; }
+.craft .cui-btn:focus-visible, .craft .cui-bp__shell:focus-visible { border-radius: 23px; }
+.craft .cui-tabs__item:focus-visible { border-radius: 18px; }
+.craft .cui-hold:focus-visible, .craft .cui-menu__trigger:focus-visible, .craft .cui-reorder__handle:focus-visible { border-radius: 10px; }
+.craft .cui-menu__item:focus-visible { border-radius: 9px; }
+
+/* The custom cursor shows a text caret over inputs, which is wrong for a slider. */
+html.has-cursor .craft .cui-slider__input { cursor: none !important; }
+
+.demo { display: grid; justify-items: center; gap: 1rem; width: 100%; }
+.demo-mic { gap: 1.75rem; }
+.demo-note { color: var(--muted); font-size: 0.9rem; text-align: center; }
+.demo-answer { width: 100%; min-height: 11em; color: var(--fg-2); }
+.demo-link { padding: 0.5rem; margin-inline: 0.2rem; font-family: var(--f-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.02em; color: var(--muted); }
+.demo-link:hover { color: var(--fg); }
+.demo-card { width: min(100%, 250px); }
+.demo-art { height: 96px; border-radius: 12px; background: linear-gradient(120deg, #ffb02e, var(--accent)); }
+.demo-byline { display: grid; grid-template-columns: 32px 1fr; gap: 10px; align-items: center; margin: 12px 0 8px; }
+.demo-face { width: 32px; height: 32px; border-radius: 50%; background: var(--fg); }
+
+/* A flash card inside the flip card tile. */
+.demo-flash { width: min(100%, 230px); }
+.demo-flash__side { display: grid; place-items: center; align-content: center; gap: 0.6rem; min-height: 150px; padding: 1rem; border: 1px solid var(--line-2); border-radius: 14px; background: var(--bg-3); text-align: center; }
+.demo-flash__side--back { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.demo-flash__side strong { font-size: 1.2rem; font-weight: 500; letter-spacing: -0.02em; }
+.demo-flash__side--back .demo-link, .demo-flash__side--back .demo-link:hover { color: inherit; }

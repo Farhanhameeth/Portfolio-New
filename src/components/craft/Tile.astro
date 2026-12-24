@@ -1,0 +1,59 @@
+---
+import Demo from './Demos';
+import Snippet from './Snippet.astro';
+import TileFlip from './TileFlip';
+import type { GalleryItem } from './gallery';
+interface Props { item: GalleryItem; index: number }
+const { item, index } = Astro.props;
+const number = String(index + 1).padStart(2, '0');
+---
+
+<li class="tile" id={item.id} data-reveal style={`--d:${(index % 3) * 0.08}s`}>
+  <TileFlip client:visible>
+    <div class="side" slot="front">
+      <div class="side__stage"><Demo name={item.demo} client:visible /></div>
+      <div class="side__info">
+        <span class="mono muted">{number}</span>
+        <div>
+          <h3 class="side__name">{item.name}</h3>
+          <p class="muted">{item.note}</p>
+        </div>
+      </div>
+      <button type="button" class="side__flip mono" data-flip aria-label={`How to use ${item.name}`}>
+        How to use <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5" /></svg>
+      </button>
+    </div>
+    <div class="side" slot="back">
+      <div class="side__head">
+        <span class="mono muted">{number}</span>
+        <h3 class="side__name">{item.name}</h3>
+      </div>
+      <div class="side__code"><Snippet code={item.code} fill /></div>
+      <button type="button" class="side__flip mono" data-flip aria-label={`Back to the ${item.name} demo`}>
+        Back to demo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5" /></svg>
+      </button>
+    </div>
+  </TileFlip>
+</li>
+
+<style>
+  .tile { display: grid; min-width: 0; scroll-margin-top: 110px; }
+  /* Each turning card is its own layer; lift the one in use so an open menu isn't covered by the next tile. */
+  .tile:focus-within, .tile:hover { position: relative; z-index: 1; }
+  .tile:has([aria-expanded='true']) { position: relative; z-index: 2; }
+  .side { display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2); }
+  .tile:target .side { border-color: var(--accent); }
+  .side__stage { flex: 1; display: grid; place-items: center; min-height: 270px; min-width: 0; padding: 1.5rem; }
+  .side__stage > :global(astro-island) { display: grid; place-items: center; width: 100%; min-width: 0; }
+  .side__stage :global(astro-island > *) { min-width: 0; }
+  .side__info { display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: baseline; padding: 1.1rem 1.5rem 1.2rem; border-top: 1px solid var(--line); }
+  .side__name { font-size: 1.3rem; line-height: 1.2; }
+  .side__info p { margin-top: 0.3rem; font-size: 0.95rem; line-height: 1.5; }
+  .side__head { display: flex; align-items: baseline; gap: 1rem; padding: 1.2rem 1.5rem 1rem; }
+  .side__code { flex: 1; display: grid; min-height: 0; padding: 0 0.75rem 0.75rem; }
+  .side__flip { display: flex; justify-content: space-between; align-items: center; flex: none; min-height: 48px; padding: 0 1.5rem; border-top: 1px solid var(--line); border-radius: 0 0 var(--radius) var(--radius); font-size: 0.72rem; color: var(--fg-2); }
+  .side__flip:hover { color: var(--accent); }
+  .side__flip:focus-visible { outline-offset: -3px; border-radius: 0 0 var(--radius) var(--radius); }
+  .side__flip svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.6s var(--ease); }
+  .side__flip:hover svg { transform: rotate(180deg); }
+</style>

@@ -2,7 +2,7 @@
 
 Personal site of **Farhan Hameeth**, a full-stack developer and CS undergraduate at IIT, Colombo.
 
-Built with [Astro](https://astro.build). It's a static site with no framework runtime, and the interactive parts use small vanilla TypeScript modules.
+Built with [Astro](https://astro.build). It's a static site, and the interactive parts use small vanilla TypeScript modules. The only page that loads React is `/components`, where each demo hydrates as you scroll to it.
 
 ## What's inside
 
@@ -13,6 +13,7 @@ Built with [Astro](https://astro.build). It's a static site with no framework ru
 | Physics "skills playground" you can grab and throw (matter-js, lazy-loaded) | `src/components/SkillPlayground.astro` |
 | Scroll-pinned horizontal project reel, scroll-lit intro text, counters, magnetic buttons, tilt cards | `src/scripts/interactions.ts` |
 | Custom cursor, intro preloader, view-transition page changes, light/dark theme | `src/components/*`, `src/layouts/Base.astro` |
+| Live gallery of Craft UI, my React component library | `src/pages/components.astro`, `src/components/craft/` |
 | Blog with tags, search, reading time, table of contents, reading-progress bar, RSS | `src/pages/blog/*` |
 | Project case studies with filters | `src/pages/projects/*` |
 | SEO: Open Graph image, JSON-LD, sitemap, RSS, robots.txt | `src/layouts/Base.astro`, `public/` |
@@ -114,3 +115,14 @@ PUBLIC_FORM_ENDPOINT=https://formspree.io/f/xxxxxx npm run build
 **Vercel / Netlify / Cloudflare Pages:** import the repo. Use build command `npm run build` and output directory `dist`.
 
 If you change domains, update `site` in `astro.config.mjs` and the sitemap line in `public/robots.txt`.
+
+## Add a component to the Craft UI page
+
+The library lives in its own folder (`~/Desktop/craft-ui`). This site installs a packaged copy from `public/craft-ui/`, which visitors can install too.
+
+1. **Build it in the library.** Create `src/components/MyThing.tsx`, add its styles to `src/styles.css`, and export it in `src/index.ts`.
+2. **Bring it here.** Run `npm run update:craft`. It bumps the version, builds the package and installs it. If the library is somewhere else, run `npm run update:craft -- /path/to/craft-ui`.
+3. **Add a live demo.** In `src/components/craft/Demos.tsx`, write a small `MyThingDemo` and add it to the `demos` list at the bottom: `myThing: MyThingDemo`.
+4. **Describe it.** In `src/components/craft/gallery.ts`, add an entry with `id`, `name`, `note`, `demo: 'myThing'` and the `code` people should copy.
+
+Numbers and totals on the page update by themselves. Keep older `.tgz` files in `public/craft-ui/` so existing install links still work.

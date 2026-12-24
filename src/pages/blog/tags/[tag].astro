@@ -15,7 +15,7 @@ export async function getStaticPaths() {
 const { tag, posts } = Astro.props;
 ---
 
-<Base title={`#${tag}`} description={`Posts tagged #${tag} by Farhan Hameeth.`}>
+<Base title={`#${tag}`} description={`Posts tagged #${tag} by Farhan Hameeth.`} noindex>
   <section class="th wrap">
     <a href="/blog" class="mono muted link">← All posts</a>
     <p class="label" style="margin-top:2.5rem">Tag · {posts.length} {posts.length === 1 ? 'post' : 'posts'}</p>

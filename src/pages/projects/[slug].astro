@@ -17,7 +17,24 @@ const p = project.data;
 const { Content } = await render(project);
 ---
 
-<Base title={p.title} description={p.summary} image={p.cover}>
+<Base
+  title={p.title}
+  description={p.summary}
+  image={p.cover}
+  breadcrumbs={[{ name: 'Work', href: '/projects/' }, { name: p.title, href: `/projects/${project.id}/` }]}
+  schema={[{
+    '@type': 'CreativeWork',
+    name: p.title,
+    headline: p.tagline,
+    description: p.summary,
+    url: new URL(`/projects/${project.id}/`, Astro.site).toString(),
+    image: p.cover ? new URL(p.cover, Astro.site).toString() : undefined,
+    dateCreated: p.year,
+    keywords: p.stack.join(', '),
+    creator: { '@id': new URL('/#person', Astro.site).toString() },
+    sameAs: [p.live, p.repo].filter(Boolean),
+  }]}
+>
   <article class="pd" style={`--c:${p.color}`}>
     <header class="wrap pd__head">
       <a href="/projects" class="mono muted link pd__back">← All projects</a>

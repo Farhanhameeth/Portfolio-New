@@ -18,7 +18,29 @@ const toc = headings.filter((h) => h.depth === 2);
 const url = new URL(`/blog/${post.id}`, Astro.site).toString();
 ---
 
-<Base title={post.data.title} description={post.data.description} image={post.data.cover} type="article">
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  image={post.data.cover}
+  type="article"
+  published={post.data.date}
+  modified={post.data.updated}
+  breadcrumbs={[{ name: 'Blog', href: '/blog/' }, { name: post.data.title, href: `/blog/${post.id}/` }]}
+  schema={[{
+    '@type': 'BlogPosting',
+    headline: post.data.title,
+    description: post.data.description,
+    url: new URL(`/blog/${post.id}/`, Astro.site).toString(),
+    mainEntityOfPage: new URL(`/blog/${post.id}/`, Astro.site).toString(),
+    datePublished: post.data.date.toISOString(),
+    dateModified: (post.data.updated ?? post.data.date).toISOString(),
+    image: new URL(post.data.cover ?? '/og.png', Astro.site).toString(),
+    keywords: post.data.tags.join(', '),
+    inLanguage: 'en',
+    author: { '@id': new URL('/#person', Astro.site).toString() },
+    publisher: { '@id': new URL('/#person', Astro.site).toString() },
+  }]}
+>
   <div class="progress" aria-hidden="true"><span data-progress></span></div>
   <article class="post" data-article>
     <header class="wrap post__head">

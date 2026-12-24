@@ -1,0 +1,28 @@
+---
+import { Code } from 'astro:components';
+interface Props {
+  code: string;
+  lang?: 'tsx' | 'bash' | 'css';
+  /** Take the height of the container and scroll inside it. */
+  fill?: boolean;
+  /** Break long lines instead of scrolling sideways. */
+  wrap?: boolean;
+}
+const { code, lang = 'tsx', fill = false, wrap = false } = Astro.props;
+---
+
+<div class:list={['snip', { 'snip--fill': fill }]}>
+  <Code code={code} lang={lang} theme="vesper" wrap={wrap} />
+  <button type="button" class="snip__copy mono" data-copy={code}><span data-copy-label>Copy</span></button>
+</div>
+
+<style>
+  .snip { position: relative; display: grid; min-width: 0; min-height: 0; border: 1px solid var(--line); border-radius: 12px; background: #101010; overflow: hidden; }
+  .snip :global(pre) { margin: 0; padding: 2.9rem 1.1rem 1.1rem; min-width: 0; overflow-x: auto; font-family: var(--f-mono); font-size: 0.8rem; line-height: 1.65; font-variant-ligatures: none; }
+  .snip :global(pre:focus-visible) { outline-offset: -3px; border-radius: 12px; }
+  .snip :global(code) { font-family: inherit; }
+  .snip--fill { position: relative; }
+  .snip--fill :global(pre) { position: absolute; inset: 0; overflow: auto; }
+  .snip__copy { position: absolute; top: 0.5rem; right: 0.5rem; padding: 0.35rem 0.7rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18); background: #101010; color: #c9c5bc; font-size: 0.64rem; }
+  .snip__copy:hover, .snip__copy:global(.is-copied) { color: #fff; border-color: var(--accent); }
+</style>

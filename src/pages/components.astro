@@ -1,0 +1,111 @@
+---
+import Base from '../layouts/Base.astro';
+import Tile from '../components/craft/Tile.astro';
+import Snippet from '../components/craft/Snippet.astro';
+import { aiComponents, everydayComponents } from '../components/craft/gallery';
+import pkg from '../../package.json';
+import 'craft-ui/styles.css';
+import '../components/craft/craft.css';
+
+const total = aiComponents.length + everydayComponents.length;
+// The site serves the same package file it installs, so this link always matches the demos.
+const download = new URL(pkg.dependencies['craft-ui'].replace('file:public', ''), Astro.site).toString();
+
+const install = `npm install ${download}`;
+const styles = `// app/layout.tsx or main.tsx
+import 'craft-ui/styles.css';`;
+const theme = `:root {
+  --cui-ink: #1f3bff;
+  --cui-on: #1f3bff;
+}`;
+---
+
+<Base
+  title="Components"
+  description={`Craft UI: ${total} live React components by Farhan Hameeth, from a voice-reactive mic button to streaming text, with the code to use each one.`}
+  breadcrumbs={[
+    { name: 'Work', href: '/projects/' },
+    { name: 'Craft UI', href: '/projects/craft-ui/' },
+    { name: 'Components', href: '/components/' },
+  ]}
+>
+  <section class="wrap ch">
+    <a href="/projects/craft-ui" class="mono muted link">← About the project</a>
+    <p class="label ch__label">Components · {total} live</p>
+    <h1 class="display">
+      <span class="split-line" data-split><span>Craft</span></span>
+      <span class="split-line" data-split style="--d:.1s"><span class="serif italic">UI.</span></span>
+    </h1>
+    <p class="lead ch__lead" data-reveal style="--d:.25s">
+      React components where the motion explains what just happened. Nothing here is a video. Tap, hold, drag and talk to them, then turn a card over for the code.
+    </p>
+  </section>
+
+  <section class="wrap cs" id="setup">
+    <div class="cs__head">
+      <p class="label">( 01 ) — Set up</p>
+      <h2 class="h2">Ready in <span class="serif italic accent">two steps.</span></h2>
+    </div>
+    <ol class="setup">
+      <li>
+        <span class="mono accent">Step 1</span>
+        <h3>Install it</h3>
+        <p>Works with React 18 or newer, in Next.js, Vite and Astro.</p>
+        <Snippet code={install} lang="bash" wrap />
+      </li>
+      <li>
+        <span class="mono accent">Step 2</span>
+        <h3>Add the styles</h3>
+        <p>Once, in your app's entry file. Then import any component below.</p>
+        <Snippet code={styles} wrap />
+      </li>
+      <li>
+        <span class="mono muted">Optional</span>
+        <h3>Make it yours</h3>
+        <p>Change the colours. Add <code>class="dark"</code> to a parent for dark mode.</p>
+        <Snippet code={theme} lang="css" wrap />
+      </li>
+    </ol>
+    <p class="muted setup__note">Using Next.js? Add <code>'use client'</code> to the top of files that hold state or pass functions.</p>
+  </section>
+
+  <section class="wrap craft cs">
+    <div class="cs__head">
+      <p class="label">( 02 ) — For AI products</p>
+      <h2 class="h2">Interfaces that <span class="serif italic accent">think.</span></h2>
+    </div>
+    <ul class="cs__grid">
+      {aiComponents.map((item, i) => <Tile item={item} index={i} />)}
+    </ul>
+  </section>
+
+  <section class="wrap craft cs cs--last">
+    <div class="cs__head">
+      <p class="label">( 03 ) — For everything else</p>
+      <h2 class="h2">The everyday <span class="serif italic accent">parts.</span></h2>
+    </div>
+    <ul class="cs__grid">
+      {everydayComponents.map((item, i) => <Tile item={item} index={aiComponents.length + i} />)}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .ch { padding-top: 140px; }
+  .ch__label { display: flex; margin: 2.5rem 0 1.5rem; }
+  .ch__lead { margin-top: 2.5rem; }
+  .cs { padding-top: clamp(80px, 10vw, 150px); }
+  .cs--last { padding-bottom: clamp(80px, 12vw, 180px); }
+  .cs__head { display: grid; gap: 1.2rem; justify-items: start; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .cs__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: clamp(1rem, 1.6vw, 1.5rem); }
+  /* Subgrid lines up the same row in all three cards, whatever the text length. */
+  .setup { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(1rem, 1.6vw, 1.5rem); }
+  .setup li { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; min-width: 0; padding: 1.5rem 0.75rem 0.75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2); }
+  .setup li > :global(:not(.snip)) { padding-inline: 0.75rem; }
+  .setup li > span { font-size: 0.7rem; }
+  .setup h3 { margin-top: 0.9rem; font-size: 1.3rem; line-height: 1.2; }
+  .setup p { margin: 0.5rem 0 1.3rem; font-size: 0.95rem; line-height: 1.55; color: var(--fg-2); }
+  .setup code, .setup__note code { font-family: var(--f-mono); font-size: 0.85em; padding: 0.1em 0.35em; border-radius: 6px; background: var(--bg-3); white-space: nowrap; }
+  .setup__note { margin-top: 1.2rem; font-size: 0.95rem; }
+  @media (max-width: 900px) { .ch { padding-top: 110px; } .setup { grid-template-columns: minmax(0, 1fr); } .setup li + li { margin-top: 1rem; } }
+</style>
