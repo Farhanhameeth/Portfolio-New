@@ -2,8 +2,11 @@
 title: Two details that calm down an AI interface
 description: Streaming text that doesn't stutter and a mic button that looks like it's listening, and the few numbers that make each one work.
 date: 2026-12-24
-tags: [react, ui, ai]
-draft: true
+tags:
+  - react
+  - ui
+  - ai
+draft: false
 ---
 
 AI features have an odd problem. The clever part can work perfectly and the screen can still feel broken, because text jerks onto the page or a microphone gives no sign that it heard you.
