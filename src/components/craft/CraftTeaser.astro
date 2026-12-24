@@ -1,0 +1,52 @@
+---
+// Home-page introduction to Craft UI, with three demos running.
+import Demo, { type DemoName } from './Demos';
+import { aiComponents, everydayComponents } from './gallery';
+import 'craft-ui/styles.css';
+import './craft.css';
+
+const all = [...aiComponents, ...everydayComponents];
+const picks: DemoName[] = ['thinking', 'slider', 'heart'];
+const shown = picks.map((demo) => all.find((item) => item.demo === demo)!);
+---
+
+<div class="ct craft">
+  <div class="ct__head">
+    <div>
+      <p class="label"><slot name="label" /></p>
+      <h2 class="h2 ct__title">Craft UI, my own <span class="serif italic accent">component library.</span></h2>
+    </div>
+    <div class="ct__side">
+      <p class="muted">{all.length} React components you can try in the browser and install for free. These three are live, so go ahead and play.</p>
+      <a href="/components" class="btn btn--solid" data-magnetic="0.25">Try all {all.length}
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+  <ul class="ct__grid">
+    {shown.map((item, i) => (
+      <li class="ct__tile" data-reveal style={`--d:${i * 0.08}s`}>
+        <div class="ct__stage"><Demo name={item.demo} client:visible /></div>
+        <a href={`/components#${item.id}`} class="ct__name"><span>{item.name}</span><span aria-hidden="true">→</span></a>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .ct { display: grid; gap: clamp(2rem, 4vw, 3.5rem); }
+  .ct__head { display: grid; grid-template-columns: 1.6fr 1fr; gap: 2rem clamp(2rem, 6vw, 6rem); align-items: end; }
+  .ct__title { margin-top: 1.2rem; }
+  .ct__side { display: grid; gap: 1.4rem; justify-items: start; }
+  .ct__side .muted { max-width: 42ch; }
+  .ct__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 1.6vw, 1.5rem); }
+  .ct__tile { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2); }
+  .ct__stage { flex: 1; display: grid; place-items: center; min-height: 230px; min-width: 0; padding: 1.5rem; }
+  .ct__stage > :global(astro-island) { display: grid; place-items: center; width: 100%; min-width: 0; }
+  .ct__name { display: flex; justify-content: space-between; padding: 1rem 1.5rem; border-top: 1px solid var(--line); border-radius: 0 0 var(--radius) var(--radius); transition: color 0.3s; }
+  .ct__name:hover { color: var(--accent); }
+  @media (max-width: 900px) {
+    .ct__head, .ct__grid { grid-template-columns: minmax(0, 1fr); }
+    .ct__stage { min-height: 200px; }
+  }
+</style>

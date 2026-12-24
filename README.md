@@ -2,7 +2,7 @@
 
 Personal site of **Farhan Hameeth**, a full-stack developer and CS undergraduate at IIT, Colombo.
 
-Built with [Astro](https://astro.build). It's a static site, and the interactive parts use small vanilla TypeScript modules. The only page that loads React is `/components`, where each demo hydrates as you scroll to it.
+Built with [Astro](https://astro.build). It's a static site, and the interactive parts use small vanilla TypeScript modules. React loads only for the Craft UI demos (on `/components` and one home-page section), as you scroll to them.
 
 ## What's inside
 

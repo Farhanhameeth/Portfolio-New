@@ -3,6 +3,8 @@ import Base from '../layouts/Base.astro';
 import ParticleField from '../components/ParticleField.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Experience from '../components/Experience.astro';
+import CraftTeaser from '../components/craft/CraftTeaser.astro';
+import { aiComponents, everydayComponents } from '../components/craft/gallery';
 import { site, heroVerbs, stack, facts, certifications, mlSpecialization } from '../data/site';
 import { getPosts, getProjects, formatDate, readingTime } from '../lib/utils';
 
@@ -35,7 +37,10 @@ const numbers = [
 
     <div class="wrap hero__inner">
       <div class="hero__top mono">
-        <span class="chip"><span class="dot"></span>{site.availability}</span>
+        <div class="hero__chips">
+          <span class="chip"><span class="dot"></span>{site.availability}</span>
+          <a href="/components" class="chip hero__craft">Craft UI · {aiComponents.length + everydayComponents.length} live components <span aria-hidden="true">→</span></a>
+        </div>
         <span class="hero__loc muted">Colombo, LK - <span data-clock>--:--:--</span></span>
       </div>
 
@@ -138,10 +143,17 @@ const numbers = [
     </div>
   </section>
 
+  <!-- ───────── Craft UI ───────── -->
+  <section class="section">
+    <div class="wrap">
+      <CraftTeaser><Fragment slot="label">( 04 ) — Play with it</Fragment></CraftTeaser>
+    </div>
+  </section>
+
   <!-- ───────── Numbers ───────── -->
   <section class="section">
     <div class="wrap">
-      <p class="label">( 04 ) — By the numbers</p>
+      <p class="label">( 05 ) — By the numbers</p>
       <div class="nums">
         {numbers.map((n, i) => (
           <div class="nums__item" data-reveal style={`--d:${i * 0.08}s`}>
@@ -158,7 +170,7 @@ const numbers = [
     <div class="wrap">
       <div class="writing__head">
         <div>
-          <p class="label">( 05 ) — Writing</p>
+          <p class="label">( 06 ) — Writing</p>
           <h2 class="h2" style="margin-top:1.2rem">Notes from the<br /><span class="serif italic">workbench.</span></h2>
         </div>
         <a href="/blog" class="btn" data-magnetic="0.25">All posts</a>
@@ -198,6 +210,9 @@ const numbers = [
   .hero__inner { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: space-between; padding-top: 110px; padding-bottom: 40px; min-height: 100svh; pointer-events: none; }
   .hero__inner a, .hero__inner button { pointer-events: auto; }
   .hero__top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .hero__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .hero__craft { border-color: var(--accent); color: var(--accent); background: var(--bg); transition: background-color 0.3s, color 0.3s; }
+  .hero__craft:hover { background: var(--accent); color: var(--accent-ink); }
   .hero__loc { font-size: 0.72rem; }
   .hero__title { margin-top: auto; padding-top: 8vh; font-size: var(--title-size); }
   .hero__title .serif { letter-spacing: -0.04em; padding-right: 0.04em; }
