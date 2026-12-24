@@ -5,16 +5,24 @@ summary: A freelance revamp of the website for the Human Development Organizatio
 year: '2026'
 role: Freelance full-stack developer
 kind: Freelance
-status: In progress
-stack: [Next.js 15, React 19, TypeScript, PostgreSQL, Drizzle ORM, sharp]
+status: Shipped
+stack:
+  - Next.js 15
+  - React 19
+  - TypeScript
+  - PostgreSQL
+  - Drizzle ORM
+  - sharp
 highlights:
   - Trilingual (English, Tamil, Sinhala) with locale-routed URLs and graceful English fallback
   - Custom block-based CMS with 20+ section types, so staff can compose pages without a developer
   - Privacy-first media pipeline that strips EXIF/GPS data from every upload
   - Role-based admin (JWT + bcrypt); vacancy CVs stored privately and downloadable only from the admin
-mark: HDO
 color: '#2f6fd6'
+mark: HDO
+live: hdosrilanka.lk
 featured: true
+early: false
 order: 6
 ---
 
