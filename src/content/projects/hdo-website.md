@@ -30,8 +30,6 @@ order: 6
 
 The **Human Development Organization (HDO)** is a Sri Lankan NGO founded in 1990 by university students and plantation workers. It works on human rights, peace education and the rights of the Malaiyaga Tamil plantation community. Its old WordPress site was hard to update and didn't reflect its work, so HDO hired me to rebuild it. The revamp runs in phases: wireframes first, then the front-end and a custom CMS.
 
-> Not live yet. The new site is in development ahead of launch.
-
 ## What I'm building
 
 A modern website and a **bespoke content-management system**, built with **Next.js 15 (App Router)**, **React 19**, **TypeScript**, **Drizzle ORM** and **PostgreSQL**.
@@ -46,5 +44,5 @@ A modern website and a **bespoke content-management system**, built with **Next.
 ## Highlights
 
 - 14 programmes across 5 areas of work, publications, news, gallery, campaign tools, partners and vacancies
-- The *Malayagam 200* campaign page, with the declaration in all three languages, editable in the CMS
+- The _Malayagam 200_ campaign page, with the declaration in all three languages, editable in the CMS
 - Self-hosted fonts and no third-party trackers
