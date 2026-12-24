@@ -20,7 +20,7 @@ highlights:
   - Role-based admin (JWT + bcrypt); vacancy CVs stored privately and downloadable only from the admin
 color: '#2f6fd6'
 mark: HDO
-live: hdosrilanka.lk
+live: https://hdosrilanka.lk
 featured: true
 early: false
 order: 6
