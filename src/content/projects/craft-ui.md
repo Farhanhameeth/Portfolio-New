@@ -44,4 +44,4 @@ The rest cover things most apps need, such as a switch, tabs, a menu, search, a 
 
 - **CSS where possible.** The switch stretches because its two edges have different transition durations. No JavaScript is involved in the motion.
 - **One small spring.** The magnetic button and slider share a tiny damped spring that stops running once it settles.
-- **Built with AI assistance**, then tested in real browsers.
+- **Tested** in real browsers.

@@ -42,6 +42,6 @@ The [mic button](/components#mic-button) uses real loudness, with two small tric
 
 ## Try them
 
-Every component on the [Craft UI page](/components) is live and comes with the code to use it. I built the library with AI assistance.
+Every component on the [Craft UI page](/components) is live and comes with the code to use it.
 
 Have a go, and [tell me](/contact) which one feels off.
