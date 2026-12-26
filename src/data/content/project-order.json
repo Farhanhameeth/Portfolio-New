@@ -8,10 +8,10 @@
     "ott-streaming",
     "supply-chain",
     "meddiary",
-    "inventory-management",
-    "library-management",
     "healthcare-platform",
     "wedcraft",
-    "hr-platform"
+    "hr-platform",
+    "inventory-management",
+    "library-management"
   ]
 }
