@@ -49,6 +49,7 @@ It doesn't support copy-protected video.
 
 ## How it's made
 
-- **Native Swift**, with its own HLS and DASH parsers and no third-party packages.
+- **Native Swift**, with its own HLS and DASH parsers.
 - **FFmpeg** is built in and joins streams without re-encoding. **yt-dlp** is set up automatically for sites with their own format.
+- **Updates itself** with Sparkle, and installs only updates signed by me.
 - **Tested end to end** in real Chrome.
