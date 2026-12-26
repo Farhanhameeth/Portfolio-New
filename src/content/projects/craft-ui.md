@@ -14,6 +14,7 @@ highlights:
   - Keyboard support, and it respects reduced-motion settings
   - Themed with CSS variables, so this site and its light mode reuse the same components
 mark: UI
+cover: /images/projects/craft-ui.webp
 color: '#8b7bff'
 live: https://farhanhameeth.tech/components/
 featured: true
