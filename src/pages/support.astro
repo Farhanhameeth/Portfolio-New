@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import { support } from '../data/site';
+
+const repo = 'https://github.com/Farhanhameeth/DownStream';
+const ways = [
+  { title: 'Star it on GitHub', body: 'It takes a second and helps other people find the app.', href: repo, external: true },
+  { title: 'Report a problem', body: 'Tell me which site or file went wrong, and I can fix it for everyone.', href: `${repo}/issues`, external: true },
+  { title: 'Tell a friend', body: 'Send them the Downstream page. It has the download and how it works.', href: '/projects/downstream', external: false },
+];
+---
+
+<Base title="Support Downstream" description="Ways to support Downstream, a free and open source download manager for the Mac.">
+  <section class="sp">
+    <div class="wrap">
+      <p class="label">Downstream</p>
+      <h1 class="display sp__title">
+        <span class="split-line" data-split><span>Support</span></span>
+        <span class="split-line" data-split style="--d:.1s"><span><span class="serif italic accent">the app.</span></span></span>
+      </h1>
+      <p class="lead sp__intro" data-reveal style="--d:.2s">{support.intro}</p>
+
+      {support.links.length > 0 && (
+        <div class="sp__give" data-reveal style="--d:.25s">
+          {support.links.map((l) => <a class="btn btn--solid" href={l.href} target="_blank" rel="noopener">{l.label}</a>)}
+        </div>
+      )}
+
+      <ul class="sp__ways" data-reveal style="--d:.3s">
+        {ways.map((w) => (
+          <li>
+            <a href={w.href} {...(w.external ? { target: '_blank', rel: 'noopener' } : {})}>
+              <span class="sp__name">{w.title}</span>
+              <span class="muted">{w.body}</span>
+              <span class="sp__arr" aria-hidden="true">{w.external ? '↗' : '→'}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .sp { padding-top: 150px; padding-bottom: clamp(80px, 10vw, 140px); }
+  .sp__title { margin-top: 1.5rem; }
+  .sp__intro { margin-top: 2.5rem; }
+  .sp__give { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; }
+  .sp__ways { list-style: none; margin: 4rem 0 0; padding: 0; border-bottom: 1px solid var(--line); }
+  .sp__ways li { border-top: 1px solid var(--line); }
+  .sp__ways a { display: grid; grid-template-columns: 1fr 1.6fr auto; gap: 0.5rem 2rem; align-items: baseline; padding: 1.6rem 0; }
+  .sp__name { font-size: clamp(1.3rem, 2.2vw, 1.8rem); letter-spacing: -0.03em; transition: color 0.3s; }
+  .sp__ways a:hover .sp__name, .sp__ways a:focus-visible .sp__name, .sp__arr { color: var(--accent); }
+  @media (max-width: 700px) {
+    .sp__ways a { grid-template-columns: 1fr auto; }
+    .sp__ways a .muted { grid-column: 1; }
+    .sp__arr { grid-column: 2; grid-row: 1; }
+  }
+</style>

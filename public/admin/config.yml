@@ -85,6 +85,20 @@ collections:
     label: Profile & About
     editor: { preview: false }
     files:
+      - name: support
+        label: Support page (donations)
+        file: src/data/content/support.json
+        format: json
+        fields:
+          - { name: intro, label: Introduction, widget: text }
+          - name: links
+            label: Donation links
+            hint: 'The donate button appears as soon as you add one.'
+            widget: list
+            required: false
+            fields:
+              - { name: label, label: Button text, widget: string, hint: 'e.g. Sponsor on GitHub' }
+              - { name: href, label: Link, widget: string, hint: 'Full address, starting with https://' }
       - name: profile
         label: Profile, socials & hero
         file: src/data/content/profile.json

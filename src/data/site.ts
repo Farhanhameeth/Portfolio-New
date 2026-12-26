@@ -7,6 +7,7 @@ import educationData from './content/education.json';
 import certData from './content/certifications.json';
 import skillsData from './content/skills.json';
 import storyData from './content/story.json';
+import supportData from './content/support.json';
 
 export type SkillGroup = 'Backend' | 'Frontend' | 'Data & AI' | 'Cloud & Tools';
 
@@ -34,6 +35,9 @@ export const site = basics as {
 export const socials: Link[] = socialLinks;
 export const heroVerbs: string[] = verbs;
 export const facts: Fact[] = factList;
+
+/** Donation links appear on /support as soon as one is added. */
+export const support = supportData as { intro: string; links: { label: string; href: string }[] };
 
 export const experience: Job[] = experienceData.jobs;
 export const education: Education[] = educationData.items;
