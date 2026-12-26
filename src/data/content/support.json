@@ -1,4 +1,9 @@
 {
   "intro": "Downstream is free, with no ads and no paid version. If it saves you some time, here are a few ways to help me keep improving it.",
-  "links": []
+  "links": [
+    {
+      "label": "Sponsor on GitHub",
+      "href": "https://github.com/sponsors/Farhanhameeth"
+    }
+  ]
 }
