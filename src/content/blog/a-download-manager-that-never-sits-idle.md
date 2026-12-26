@@ -56,4 +56,6 @@ It doesn't touch copy-protected video, and it can't save a live stream until it 
 
 [Get Downstream](https://github.com/Farhanhameeth/DownStream/releases/latest) for macOS 14 or later. It isn't notarized by Apple yet, so the first time you open it, you'll need to allow it in **System Settings > Privacy & Security**. The browser extension works in Chrome, Edge, Brave and Arc.
 
+Downstream is free. If it saves you some time, you can [support it here](/support).
+
 If a download breaks, [tell me](/contact). Awkward servers are my favourite kind of bug report.

@@ -84,6 +84,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
 // Everything the ⌘K palette can jump to.
 const commands = [
   ...nav.map((n) => ({ group: 'Pages', label: n.label, href: n.href, hint: n.href })),
+  { group: 'Pages', label: 'Support my work', href: '/support', hint: '/support' },
   ...projects.map((p) => ({ group: 'Projects', label: p.data.title, href: `/projects/${p.id}`, hint: p.data.stack.slice(0, 2).join(' · ') })),
   ...posts.map((p) => ({ group: 'Writing', label: p.data.title, href: `/blog/${p.id}`, hint: p.data.date.toISOString().slice(0, 10) })),
   ...socials.map((s) => ({ group: 'Elsewhere', label: s.label, href: s.href, hint: s.handle, external: true })),

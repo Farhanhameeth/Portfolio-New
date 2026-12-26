@@ -54,6 +54,7 @@ const { Content } = await render(project);
       <div class="pd__links" data-reveal style="--d:.35s">
         {p.live && <a href={p.live} target="_blank" rel="noopener" class="btn btn--solid" data-magnetic="0.25">Visit live site ↗</a>}
         {p.repo && <a href={p.repo} target="_blank" rel="noopener" class="btn" data-magnetic="0.25">Source on GitHub ↗</a>}
+        {project.id === 'downstream' && <a href="/support" class="btn" data-magnetic="0.25">Support the app ♥</a>}
       </div>
     </header>
 
