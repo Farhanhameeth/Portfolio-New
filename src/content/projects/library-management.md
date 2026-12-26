@@ -14,7 +14,7 @@ color: '#d29922'
 cover: /images/projects/library.webp
 repo: https://github.com/Farhanhameeth/Library-Management-System
 order: 9
-early: true
+early: false
 status: Archived
 ---
 

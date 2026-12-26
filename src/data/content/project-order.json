@@ -1,17 +1,17 @@
 {
   "order": [
-    "helioguard",
-    "hdo-website",
-    "kids-events-platform",
-    "healthcare-platform",
-    "ott-streaming",
-    "supply-chain",
-    "hr-platform",
     "downstream",
     "craft-ui",
-    "wedcraft",
+    "hdo-website",
+    "helioguard",
+    "kids-events-platform",
+    "ott-streaming",
+    "supply-chain",
     "meddiary",
     "inventory-management",
-    "library-management"
+    "library-management",
+    "healthcare-platform",
+    "wedcraft",
+    "hr-platform"
   ]
 }
